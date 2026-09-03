@@ -64,6 +64,8 @@ pinned: false
 
 ## 核心思想
 
+作者发现主流序列推荐模型不约而同地采用"马尔科夫式"的方式进行序列预测, 由此作者假设序列推荐所需的两种基本能力, 并提出采用合成数据进行预训练.
+
 ### 序列推荐的 "马尔科夫性"
 
 ![20260612154628](https://raw.githubusercontent.com/MTandHJ/blog_source/master/images/20260612154628.png)
