@@ -15,8 +15,8 @@ Use the first part for post responsibilities. Use the final MPT example for conc
 
 ## Sections
 
-- `研究背景`: explain the problem background and relevant prior direction.
-- `核心思想`: introduce the method step by step following the **logical flow**.
+- `研究背景`: introduce the problem setting and the necessary notation to ensure that the post is **self-contained**.
+- `核心思想`: introduce the method step by step following the **logical flow** (e.g., observation -> motivation -> (challenge & solution)).
 - `关键洞察`: summarize interesting results and surprising details.
 - `继往开来`: write personal judgment about how the paper relates to previous work and future work.
 - `附录`: optional; keep only for useful derivations, prerequisite knowledge, implementation notes, or extra experiments.
