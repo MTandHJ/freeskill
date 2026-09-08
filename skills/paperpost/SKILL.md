@@ -18,17 +18,12 @@ Use this skill to turn a research paper path or URL into a Hugo paper post.
 
 ## Ground Rules
 
-- Do not fabricate paper claims, results, venue, year, PDF links, or code links.
-- Do not silently overwrite an existing post.
-- Omit the `[Code]` link when no code link is known.
-- Keep `附录` only when extra derivation, background, or implementation detail is useful.
-- If new tags are created, include `New tags: ...` in the final response.
-
-## Writing Style
-
-- Write in Chinese as a personal research note, not a generic paper summary.
 - Use concise, plain, and direct language.
-- Focus on the problem, mechanism, evidence, and personal judgment; do not aim for exhaustive coverage.
+- Write in Chinese in the style of a personal research note rather than a generic paper summary.
+- Make the note self-contained, so that readers can understand the key ideas and technical details without referring back to the original paper.
+- Maintain an appropriate level of detail. Provide a complete overview of the paper, with technical components explained as thoroughly as an algorithm description, while placing particular emphasis on the key challenges and methodological innovations.
+- If any new tags are introduced, include `New tags: ...` at the end of the final response.
+
 
 ## References
 

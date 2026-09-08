@@ -15,12 +15,12 @@ Use the first part for post responsibilities. Use the final MPT example for conc
 
 ## Sections
 
-- `研究背景`: introduce the problem setting and the necessary notation to ensure that the post is **self-contained**.
-- `核心思想`: introduce the method step by step following the **logical flow** (e.g., observation -> motivation -> (challenge & solution)).
-- `关键洞察`: summarize interesting results and surprising details.
-- `继往开来`: write personal judgment about how the paper relates to previous work and future work.
-- `附录`: optional; keep only for useful derivations, prerequisite knowledge, implementation notes, or extra experiments.
-- `参考文献`: required; use the same HTML list format as the example.
+- `研究背景`: Introduce the problem setting and define the notation necessary to understand the rest of the note. Whenever possible, cite existing posts that already explain the relevant background concepts, rather than repeating the same material in full.
+- `核心思想`: Present the complete method in a systematic and well-structured manner, following the style of an algorithm walkthrough. Whenever possible, make the description sufficiently concrete that readers can understand the overall implementation procedure after reading this section alone. Maintain an appropriate level of detail: explain the full pipeline clearly, while placing particular emphasis on the main technical challenges and the key innovations introduced to address them.
+- `关键洞察`: Cover important details that are intentionally omitted from `核心思想` to preserve the clarity and continuity of the main exposition. These may include implementation details, design choices, subtle technical considerations, and particularly noteworthy experimental observations, results, or conclusions.
+- `继往开来`: Explain the significance of the work in the broader research trajectory. In particular, discuss how it addresses limitations or unresolved problems in prior work, and how its ideas, techniques, or findings may influence or inspire subsequent research.
+- `附录`: Optional. Include proofs, derivations, auxiliary concepts, and other technical details that are omitted from `核心思想` to keep the main narrative concise and readable.
+- `参考文献`: Required. List all referenced works using the same HTML list format as the provided example.
 
 ## Markdown Rules
 
