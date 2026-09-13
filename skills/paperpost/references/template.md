@@ -1,10 +1,10 @@
 # Template
 
-Use the first part for post responsibilities. Use the final MPT example for concrete shape, style, density, and section scale.
+Use the first part for post responsibilities. Use the final SDQ example for concrete shape, style, density, and section scale.
 
 ## File
 
-- Prefer the paper nickname, such as `MPT.md`.
+- Prefer the paper nickname, such as `SDQ.md`.
 
 ## Frontmatter
 
@@ -16,7 +16,7 @@ Use the first part for post responsibilities. Use the final MPT example for conc
 ## Sections
 
 - `研究背景`: Introduce the problem setting and define the notation necessary to understand the rest of the note. Whenever possible, cite existing posts that already explain the relevant background concepts, rather than repeating the same material in full.
-- `核心思想`: Present the complete method in a systematic and well-structured manner, following the style of an algorithm walkthrough. Whenever possible, make the description sufficiently concrete that readers can understand the overall implementation procedure after reading this section alone. Maintain an appropriate level of detail: explain the full pipeline clearly, while placing particular emphasis on the main technical challenges and the key innovations introduced to address them.
+- `核心思想`: Present the paper in a clear and logical manner. Briefly introduce the relevant prior work or empirical observations to motivate the key problem and challenges, then systematically describe the overall method and highlight the main contributions. Move complex technical extensions to the `附录` and nonessential implementation details `关键洞察` to ensure a smooth presentation.
 - `关键洞察`: Cover important details that are intentionally omitted from `核心思想` to preserve the clarity and continuity of the main exposition. These may include implementation details, design choices, subtle technical considerations, and particularly noteworthy experimental observations, results, or conclusions.
 - `继往开来`: Explain the significance of the work in the broader research trajectory. In particular, discuss how it addresses limitations or unresolved problems in prior work, and how its ideas, techniques, or findings may influence or inspire subsequent research.
 - `附录`: Optional. Include proofs, derivations, auxiliary concepts, and other technical details that are omitted from `核心思想` to keep the main narrative concise and readable.
@@ -34,137 +34,191 @@ Use this as the main style example for paper posts: concise, bullet-first, focus
 
 ```markdown
 ---
-date: "2026-06-12"
+date: "2026-09-13"
 draft: false
-title: "Markovian Pre-Trained Transformer for Next-Item Recommendation"
-description: "用合成马尔科夫链预训练推荐模型"
+title: "Structure Diffusion Quantization: Learning Stable Coarse-to-Fine Semantic IDs for Generative Recommendation"
+description: "SDQ, 图扩散连续视角下的离散向量量化"
 author: MTandHJ
 tags:
   - Paper
-  - Recommendation
-  - Foundation
-  - Simulation
-  - Empirical
-  - arXiv
+  - Generative
+  - Residual
+  - Vector Quantization
+  - Graph Diffusion
+  - Theoretical
   - 2026
 pinned: false
 ---
 
 ## 研究背景
 
-- (**Recommendation Foundation Model**) 在 pre-training & fine-tuning 的大时代背景下, 大多数推荐模型依旧沿用单场景从头训练的范式, 因此难以享受到预训练模型带来的数据共享和泛化优势. 诚然, 已经有 UnisRec 等工作尝试用多场景推荐数据训练预训练模型, 但在效果和效率上仍然存在明显限制.
+- (**Generative Recommendation**) [生成式推荐](/posts/tiger/) 模仿 Large Language Models (LLMs), 采用自回归的方式进行推理和预测. 然而, 不同于语言天然的"原子性"和"组合性", 推荐场景下用户和商品如何通过 "token" 进行组合和表示是一个尚无定论的问题: 单纯利用文字 (比如商品标题) 往往难以充分表征对应的用户/商品.
 
-- (**Data Simulation**) 在其他领域也会遇到高质量数据难以获取的困境, [PFN](/posts/pfn/) 等方法开始尝试在合成数据上进行预训练, 得到预训练模型, 然后通过 fine-tuning 甚至 zero-shot 推广到真实场景. 那么, 推荐场景是否也存在类似的机会?
+- (**Vector Quantization**) [向量量化](/posts/vq-vae/) 则提供了将向量 $\bm{x} \in \mathbb{R}^d \rightarrow s \in \mathbb{N}$ 的映射工具, [残差量化 (RQ-VAE)](/posts/rq-vae/) 则实现了 $\bm{x} \in \mathbb{R}^d \rightarrow \underbrace{(s_1, s_2, \ldots, s_K)}_{\text{SID}}$, 所得 SID 通过有序的离散编码组合来代表某个 item. [TIGER](/posts/tiger/) 等主流生成式推荐方法普遍采用残差量化的初衷是希望 $s_1 \rightarrow s_2 \cdots \rightarrow s_K$ 有一个层次递进的过程, **即靠前的编码吸收向量 $\bm{x}$ 中的主要粗粒度信息, 靠后的编码吸收细粒度信息**.
 
 - (**符号说明**)
-    - **商品 (item):** $v \in \mathcal{V}$;
-    - **状态 (state):** $s \in \mathcal{S}$;
-    - **状态转移概率矩阵:** $\mathbf{P} \in \mathbb{R}^{|\mathcal{S}| \times |\mathcal{S}|}$;
-    - **狄利克雷分布:** $\text{Dir}(\bm{\alpha})$.
+    - $\mathcal{V}$: item 集合;
+    - $\bm{h}$: semantic embedding;
+    - $\bm{x} = f(\bm{h}) \in \mathbb{R}^d$: 经过 encoder $f(\cdot)$ 之后的低维向量表示;
+    - $\hat{\bm{h}} = g(\ldots)$: 经过 decoder $g(\cdot)$ 重建的语义向量表示;
+    - $\mathbf{H}, \mathbf{X}$: 相应的矩阵形式;
+    - $\mathbf{C} \in \mathbb{R}^{M \times d}$: 码本 (codebook), 其中每一行 $\bm{c}$ 表示 code vector;
+    - $\mathbf{A} \in \mathbb{R}^{|\mathcal{V}| \times |\mathcal{V}|}$: item-item 矩阵, 本文采用共现矩阵;
+    - $\tilde{\mathbf{A}} = \mathbf{D}^{-1/2} \mathbf{A} \mathbf{D}^{-1/2}$: 对称归一化后的邻接矩阵;
+    - $\tilde{\mathbf{L}} = \mathbf{I} - \tilde{\mathbf{A}}$: 拉普拉斯矩阵;
 
 ## 核心思想
 
-作者发现主流序列推荐模型不约而同地采用"马尔科夫式"的方式进行序列预测, 由此作者假设序列推荐所需的两种基本能力, 并提出采用合成数据进行预训练.
+![20260913143137](https://raw.githubusercontent.com/MTandHJ/blog_source/master/images/20260913143137.png)
 
-### 序列推荐的 "马尔科夫性"
-
-![20260612154628](https://raw.githubusercontent.com/MTandHJ/blog_source/master/images/20260612154628.png)
-
-- (**序列推荐的惯性思维**) 序列推荐模型的结构是逐步复杂化的, 从 Caser、GRU4Rec、SASRec 到现如今的 HSTU, 很自然的想法是: 越复杂的模型内部应该进行了更复杂的“推理”, 从而获得更好的推荐效果. 在上图中, 作者在不同数据集和数据划分标准下, 对不同模型测试了如下三种方案:
-    - **① 顺序排列:** $\mathbb{P}(v_{t+1} | v_t, v_{t-1}, \ldots, v_1; \Theta)$;
-    - **② 部分乱序:** $\mathbb{P}(v_{t+1} | v_t, \{v_{t-1}, \ldots, v_1\}; \Theta)$;
-    - **③ 完全打乱:** $\mathbb{P}(v_{t+1} | \{v_1, v_2, \ldots, v_t\}; \Theta)$.
-
-    如果序列推荐确实高度依赖完整的时序推理, 那么应该有 ① 明显优于 ② 和 ③. 然而, 实际情况更接近 $① \approx ② \gg ③$.
-
-- (**序列推荐的马尔科夫特性**) 因此, 总结来说, 序列推荐并没有因为模型变得更强、更复杂就自然转向更复杂的推理模式. 表现优异的模型, 尤其是 Transformer 类模型, 通常遵循两点: **(I)** 需要特别关注用户最近的交互 $v_t$; **(II)** 用户序列 $[v_1, v_2, \ldots, v_t]$ 中, $\{v_1, v_2, \ldots, v_{t-1}\}$ 提供了一种非序列化的上下文信息, 用于确定用户的整体偏好. 因此, 一个好的序列模型应该近似满足:
+- (**Residual Quantization**) 将残差初始化为 $\bm{r}_1 = \bm{x}$, 残差量化将 item 的向量表示 $\bm{x} \in \mathbb{R}^d$ 按照如下方式逐步编码:
 
     $$
     \tag{1}
-    \mathbb{P}(v_{t+1} | v_t, v_{t-1}, \ldots, v_1; \Theta)
-    \approx \mathbb{P}(v_{t+1} | v_t, \underbrace{\{v_1, v_2, \ldots\}}_{\text{non-sequential context}}; \Theta).
+    \bm{r}_{k+1} = \bm{r}_k - \Pi(\bm{r}_k; \mathbf{C}_k), \quad \Pi(\bm{r}_k; \mathbf{C}_k) := \underset{\bm{c}_s \in \mathbf{C}_k}{\text{argmin}} \|\bm{r}_k - \bm{c}_s\|.
     $$
 
-    这实际上是一种特殊意义下的马尔科夫性.
+    即残差量化的每一阶段都尽可能地利用码本 $\mathbf{C}_k$ 中的向量来表征残差 $\bm{r}_k$, 并更新残差用于下一阶段. 组合每一阶段所得的编码索引, 即为该 item 所对应的 SID (Semantic ID) $(s_1, s_2, \ldots, s_K)$.
 
-### Markovian Pre-Trained Transformer
+- (**问题**) 残差量化虽然在形式上非常匹配生成式推荐, 但是存在两个核心问题:
+    1. **层次性:** 生成式推荐普遍采用残差量化, 是希望实现"编码信息由粗到细"的愿景, 然而残差量化的机制并不能给出理论保证.
+    2. **稳定性:** 作者在复现 RQ-VAE 及其变种时发现, 残差量化方法由于其本身的离散特性, 训练不够稳定, 表现为对初始化极度敏感, 且往往需要大量迭代才能收敛.
 
-![20260612160023](https://raw.githubusercontent.com/MTandHJ/blog_source/master/images/20260612160023.png)
-
-- (**Markovian Pre-Training**) 作者认为, 推荐模型所需要的能力和“根据马尔科夫链轨迹预测下一个状态”的能力是一致的. 给定马尔科夫链的采样轨迹 $[s_1, s_2, \ldots, s_t]$, 想要预测下一个最可能的状态 $s_{t+1}$ 大致需要两步:
-    1. **转移概率矩阵估计 (对应用户偏好估计):** 根据状态转移频率估计状态转移概率矩阵;
-    2. **最大后验估计 (对应关注最新交互 $v_t$):** 根据状态转移概率, 选择从 $s_t$ 出发最可能到达的状态 $s_{t+1} \in \mathcal{S}$.
-
-    因此, MPT 在预训练阶段以 Next-State Prediction 为目标:
+- (**Dirichlet Energy**) 作者首先希望找到一个工具来刻画量化过程中的编码粒度. 对于推荐而言, 粒度的概念应该是跨 item 的, 一般来说, 我们希望 $(s_1, s_2, s_3, \textcolor{red}{s_4})$ 和 $(s_1, s_2, s_3, \textcolor{blue}{s_4'})$ 代表两个极为相似的 items, 因为它们共享了较长的前缀. 换言之, 我们希望"相似"的 items 的残差向量应该彼此更为接近, 从而编码更为接近. 利用 Dirichlet Energy 可以刻画:
 
     $$
     \tag{2}
-    \mathcal{L}_{\text{NSP}}(\Theta) =
-    \mathbb{E}_{\mathbb{P} \sim \text{Dir}(\bm{\alpha})}
-    \mathbb{E}_{\{s_t\}_{t=2}^T \sim \mathbf{P} | s_1}
-    \left\{
-    -\sum_{t=1}^{T-1} \log \mathbb{P}(s_{t+1} | s_t, \ldots, s_1; \Theta)
-    \right\}.
+    \mathcal{E}(\mathbf{X}) := \text{Tr}(\mathbf{X}^T \tilde{\mathbf{L}} \mathbf{X}) 
+    =\frac{1}{2} \sum_{i, j \in \mathcal{V}} w_{ij} \left\|\frac{\bm{x}_i}{\sqrt{d_i}} - \frac{\bm{x}_j}{\sqrt{d_j}} \right\|_2^2.
     $$
 
-    其中 $\mathbf{P}$ 是从 Dirichlet 先验中采样的转移概率矩阵.
-
-- (**Recommendation Fine-tuning**) 这一步主要是为了对齐推荐 item embedding 空间和预训练空间. 论文中主要冻结 MPT 主体参数, 只微调输入端的 adaptor:
+    $\mathcal{E}(\mathbf{X})$ 越**小**, 则表示相似的 items 的向量表示越**接近**. 
+    
+- (**能量的操纵**) [Graph Diffusion](/posts/grand/) 是图社区中广为使用的一项技术, 通过下列前向 (反向) 扩散可以促使 $\mathcal{E}$ 降低 (恢复):
 
     $$
-    \tag{3}
-    \mathcal{L}_{\text{NIP}}(\theta) =
-    -\sum_{t=1}^{T-1}
-    \log \mathbb{P}(v_{t+1} | v_t, \ldots, v_1; \Theta, \theta).
+    \begin{align*}
+    \text{Forward:}\: & \mathbf{X}(t_1) = \Phi_{t_0 \rightarrow t_1} (\mathbf{X}(t_0)) := \mathbf{X}(t_0) - \int_{t_0}^{t_1} \tilde{\mathbf{L}} \mathbf{X}(\tau) \mathrm{d}\tau, \\
+    \text{Backward:}\: & \mathbf{X}(t_0) = \Phi_{t_1 \rightarrow t_0} (\mathbf{X}(t_1)) := \mathbf{X}(t_1) + \int_{t_0}^{t_1} \tilde{\mathbf{L}} \mathbf{X}(\tau) \mathrm{d}\tau.
+    \end{align*}
     $$
+
+- (**Structure Diffusion Quantization (SDQ)**) 如上图所示, SDQ 希望在残差向量 $\mathbf{R}_k \in \mathbb{R}^{|\mathcal{V}| \times d}$ 的基础上 (相当于在 $t_0$ 时刻), 先前向扩散至 $t_1$ 时刻的空间, 再进行量化, 随后通过反向扩散恢复所表征的信息, 并更新残差. 需要注意的是, 扩散的时间 $t_1$ 随着阶段 $k = 1,2, \ldots, K$ 的推进逐步减少, 从而在机制上保证"编码粒度从粗到细". 具体而言, 在第 $k$ 个量化阶段:
+    1. **前向扩散 ($t_0 = 0 \rightarrow t_1 = K - k$):** 从普通向量空间转移到图扩散空间
+
+        $$
+        \mathbf{R}_k \rightarrow \Phi_{t_0 \rightarrow t_1} (\mathbf{R}_k);
+        $$
+
+    2. **向量量化:** 对 $\Phi_{t_0 \rightarrow t_1} (\mathbf{R}_k)$ 的每一个行向量分别进行向量量化 $\Pi \circ \Phi_{t_0 \rightarrow t_1} (\mathbf{R}_k)$;
+
+    3. **反向还原 ($t_1 = K - k \rightarrow  t_0 = 0$):** 从图扩散空间还原至普通向量空间:
+
+        $$
+        \Phi_{t_1 \rightarrow t_0} \circ \Pi \circ \Phi_{t_0 \rightarrow t_1} (\mathbf{R}_k);
+        $$
+
+    4. **残差更新:**
+
+        $$
+        \mathbf{R}_{k+1} = \mathbf{R}_k - \Phi_{t_1 \rightarrow t_0} \circ \Pi \circ \Phi_{t_0 \rightarrow t_1} (\mathbf{R}_k).
+        $$
+
+- (**连续视角 $\rightarrow$ 离散实现**) 通过上述连续视角, 我们可以更为直观地理解 SDQ 的理论内核, 但在实际实现中, 需要通过数值离散化近似连续扩散. 作者建议采用 DOPRI5 (Dormand–Prince 5(4) method) 这一自适应步长的离散格式, 以尽可能减小近似误差.
+
+![20260913154742](https://raw.githubusercontent.com/MTandHJ/blog_source/master/images/20260913154742.png)
+
+- (**应用: SDQ-KMeans & SDQ-VAE**) 根据 $\mathbf{C}_k, k=1,2,\ldots, K$ 的获取方式, 可以得到如下两种算法:
+    - **SDQ-KMeans:** 如上图所示, SDQ-KMeans 以 $\mathbf{X} = \mathbf{H}$ 为输入, 每一阶段的码本通过 KMeans 得到.
+    - **SDQ-VAE:** SDQ-VAE 和 RQ-VAE 一样采用可学习的 Encoder-Decoder 架构, 并利用 STE 来规避由于离散量化所导致的梯度传播问题.
+
+- (**稳定性**) 作者在理论分析部分, 着重分析了为什么 SDQ 相较于 RQ 能够更加稳定: RQ 本质是一对一的, 使码本 $\mathbf{C}$ 内部各码向量的更新在梯度层面上相互独立, 而 SDQ 利用了 item-item 间的关系先验, 巧妙地搭建起了 $\mathbf{C}$ 内部的梯度联系, 从而让整个更新更加稳定和一致 (理论请回看原文).
 
 ## 关键洞察
 
-- (**Adaptor > LoRA**) 虽然 LoRA 的适配能力更强, 但作者发现在很多场景下, LoRA 微调反而不如只训练输入端 adaptor. 一个合理的解释是: 推荐数据中的噪声和分布差异可能会破坏预训练模型已经获得的能力. 当然, 这并不意味着 LoRA 一定不适合推荐, 更准确地说是 MPT 在多数实验中更偏好轻量的输入空间对齐.
+- (**子图采样**) 推荐系统中节点数量众多, $|\mathcal{V}|$ 过大可能导致图扩散难以进行, 作者在 SDQ-VAE 的训练阶段通过采样用户序列构造子图以加速训练. SDQ-KMeans 以及 SDQ-VAE 的推理阶段依然使用完整图.
 
-- (**Scaling Law**) 有趣的是, MPT 也展现出了 Scaling Law. 随着预训练数据增加, 下游推荐效果逐步提升, 直到 10B 左右 tokens 后趋于饱和. 作者认为, 这个饱和主要来自 Markovian Pre-training 本身存在理论上界 (见附录).
+- (**RQ 为 SDQ 的特例**) 当舍弃结构先验时, 即 $\mathbf{A} = \mathbf{I}$, 此时 $\Phi$ 退化为恒等映射, 因此
 
-![20260612162004](https://raw.githubusercontent.com/MTandHJ/blog_source/master/images/20260612162004.png)
+    $$
+    \mathbf{R}_{k+1} = \mathbf{R}_k - \Pi (\mathbf{R}_k).
+    $$
+
+    故而 RQ 也可以纳入 SDQ 的框架之下, 体现 SDQ 的可拓展性.
 
 ## 继往开来
 
-- 如何训练出一个推荐预训练模型一直是推荐社区的痛点. MPT 从能力角度出发, 用合成数据激发推荐模型所需能力, 这个范式本身很有意义.
-
-- 这篇文章最有意思的地方不在于又提出了一个 Transformer, 而在于它把序列推荐中的“最近交互 + 非序列上下文”这个现象明确抽象成了 Markovian pre-training. 这为推荐 foundation model 提供了一个更干净、也更容易分析的起点.
+- SDQ 通过 [Graph Diffusion](/posts/grand/) 的思想继承并发扬了 [RQ-VAE](/posts/rq-vae/), 不仅在很大程度上缓解了不稳定性, 还首次明确了用于定义层次性的理论工具, 从而为未来的发展奠定了基础.
 
 ## 附录
 
-### MPT 的理论界限
+### 离散化
 
-- 马尔科夫链的采样过程可以看成是 $|\mathcal{S}|$ 个 categorical distributions $\{\text{Cat}(|\mathcal{S}|; \mathbf{p}_i)\}_{i=1}^{|\mathcal{S}|}$, 其中 $\mathbf{p}_i \in [0, 1]^{|\mathcal{S}|}$ 表示状态 $s_i$ 转移到其他状态的概率, 在本文中采样自 Dirichlet 先验.
-
-- 由于 Dirichlet 先验和多项式分布的共轭关系, 状态转移的后验分布为:
+- 对于线性系统 $\dot{\mathbf{X}}(t) = -\tilde{\mathbf{L}} \mathbf{X}(t)$, 以步长 $\Delta t$ 进行近似, 不同离散格式的区别在于所采用的多项式:
 
     $$
-    \mathbf{p}_i | [s_1, s_2, \ldots, s_T]
-    \sim \text{Dir}(c_{i,1} + \alpha_1, c_{i,2} + \alpha_2, \ldots, c_{i, |\mathcal{S}|} + \alpha_{|\mathcal{S}|}),
+    p_{\text{Euler}} (\mathbf{Z}) = \mathbf{I} + \mathbf{Z}, \\
+    p_{\text{RK4}} (\mathbf{Z}) = \mathbf{I} + \mathbf{Z} + \frac{\mathbf{Z}^2}{2} + \frac{\mathbf{Z}^3}{6} + \frac{\mathbf{Z}^4}{24}, \\
+    p_{\text{DOPRI5}} (\mathbf{Z}) = \mathbf{I} + \mathbf{Z} + \frac{\mathbf{Z}^2}{2} + \frac{\mathbf{Z}^3}{6} + \frac{\mathbf{Z}^4}{24} + \frac{\mathbf{Z}^5}{120} + \frac{\mathbf{Z}^6}{600}.
     $$
 
-    其中 $c_{i,j}$ 表示整个轨迹中从状态 $i$ 转移到状态 $j$ 的次数统计. 因此, 对于任意一条轨迹, Bayes-optimal estimator 为:
+- 具体而言:
+    - **Euler:** 欧拉迭代是最为快速和简单的离散方式, 以 $\Delta t = (t_1 - t_0) / N$ 的步长:
+
+        $$
+        \hat{\Phi}_{t_0 \rightarrow t_1}^{\text{Euler}} (\mathbf{X}) = p_{\text{Euler}} (-\Delta t \tilde{\mathbf{L}})^N \mathbf{X} = (\mathbf{I} - \Delta t \tilde{\mathbf{L}})^N \mathbf{X}, \\
+        \hat{\Phi}_{t_1 \rightarrow t_0}^{\text{Euler}} (\mathbf{X}) = p_{\text{Euler}} (+\Delta t \tilde{\mathbf{L}})^N \mathbf{X} = (\mathbf{I} + \Delta t \tilde{\mathbf{L}})^N \mathbf{X}.
+        $$
+
+    - **RK4:** RK4 采用与 Euler 相同的固定步长, 但使用更高阶的近似:
+
+        $$
+        \hat{\Phi}_{t_0 \rightarrow t_1}^{\text{RK4}} (\mathbf{X}) = p_{\text{RK4}} (-\Delta t \tilde{\mathbf{L}})^N \mathbf{X}, \quad
+        \hat{\Phi}_{t_1 \rightarrow t_0}^{\text{RK4}} (\mathbf{X}) = p_{\text{RK4}} (+\Delta t \tilde{\mathbf{L}})^N \mathbf{X}.
+        $$
+
+    - **DOPRI5:** DOPRI5 在高阶近似的基础上, 采用自适应步长, 通过付出更多计算成本换取更小的近似误差:
+
+        $$
+        \hat{\Phi}_{t_0 \rightarrow t_1}^{\text{DOPRI5}} (\mathbf{X}) = \prod_{s=1}^{N^f} p_{\text{DOPRI5}} (-\Delta t_s^f \tilde{\mathbf{L}}) \mathbf{X}, \quad
+        \hat{\Phi}_{t_1 \rightarrow t_0}^{\text{DOPRI5}} (\mathbf{X}) = \prod_{s=1}^{N^b} p_{\text{DOPRI5}} (+\Delta t_s^b \tilde{\mathbf{L}}) \mathbf{X}.
+        $$
+
+- 此外, $\Phi$ 具有显式表达式, 记录于此:
 
     $$
-    \hat{p}_{i,j}
-    = \mathbb{E}[p_{i,j} | [s_1, s_2, \ldots, s_T]]
-    = \frac{c_{i,j} + \alpha_j}{\sum_{k=1}^{|\mathcal{S}|}(c_{i,k} + \alpha_k)}.
+    \Phi_{t_0 \rightarrow t_1} (\mathbf{X}) = \exp(-(t_1 - t_0)\tilde{\mathbf{L}}) \mathbf{X}, \quad
+    \Phi_{t_1 \rightarrow t_0} (\mathbf{X}) = \exp((t_1 - t_0)\tilde{\mathbf{L}}) \mathbf{X}.
     $$
 
-    MPT 预训练只能收敛到这个估计结果附近, 因此不同于一般的 Scaling Law, MPT 存在一个明确的理论界限.
+### 能量的单调性
+
+- 在图扩散方程 $\dot{\mathbf{X}}(t) = -\tilde{\mathbf{L}} \mathbf{X}(t)$ 下, $\mathcal{E}(\mathbf{X}(t))$ 是非增的 (注意 $\tilde{\mathbf{L}}$ 是对称的):
+
+    $$
+    \frac{\mathrm{d}}{\mathrm{d}t} \mathcal{E}(\mathbf{X}(t)) 
+    =\frac{\mathrm{d}}{\mathrm{d}t} \text{Tr} \left( 
+        \mathbf{X}^{\top}(t) \tilde{\mathbf{L}} \mathbf{X}(t)
+    \right)
+    =2\text{Tr}\left( 
+        \mathbf{X}^{\top}(t) \tilde{\mathbf{L}} \dot{\mathbf{X}}(t)
+    \right)
+    =-2\text{Tr}\left( 
+        \mathbf{X}^{\top}(t) \tilde{\mathbf{L}}^2 \mathbf{X}(t)
+    \right)
+    =-2\|\tilde{\mathbf{L}} \mathbf{X}(t)\|_F^2 \le 0.
+    $$
+
 
 ## 参考文献
 
 <ol class="reference">
   <li>
-    Xu C., Li G., Liao Z., Wang J. and Zhang W.
-    <u>Markovian Pre-Trained Transformer for Next-Item Recommendation.</u>
+    Xu C., Liao Z., Wei L., Wang J. and Zhang W.
+    <u>Structure Diffusion Quantization: Learning Stable Coarse-to-Fine Semantic IDs for Generative Recommendation.</u>
     <i>arXiv</i>, 2026.
-    <a href="https://arxiv.org/abs/2601.08275" style="color: #007acc; font-weight: bold; text-decoration: none;">[PDF]</a>
-    <a href="https://github.com/BDML-lab/MPT" style="color: #007acc; font-weight: bold; text-decoration: none;">[Code]</a>
+    <a href="" style="color: #007acc; font-weight: bold; text-decoration: none;">[PDF]</a>
+    <a href="https://anonymous.4open.science/r/SDQ-403" style="color: #007acc; font-weight: bold; text-decoration: none;">[Code]</a>
   </li>
 </ol>
-
 ```

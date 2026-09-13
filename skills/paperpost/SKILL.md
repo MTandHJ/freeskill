@@ -27,7 +27,7 @@ Use this skill to turn a research paper path or URL into a Hugo paper post.
 
 ## References
 
-- `references/template.md`: frontmatter, sections, file naming, reference format, and MPT example.
+- `references/template.md`: frontmatter, sections, file naming, reference format, and SDQ example.
 - `references/tags.md`: existing tags and tag selection rules.
 
 ## Scripts
