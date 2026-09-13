@@ -1,6 +1,6 @@
 ---
 name: paperpost
-description: Use this skill when converting a research paper path or URL into a Hugo paper post under content/posts/paper, with Chinese research-note style, tag reuse, and safe overwrite checks.
+description: Use this skill when converting a research paper path or URL into a Hugo paper post under content/posts/paper, with Chinese research-note style.
 ---
 
 # PaperPost
@@ -18,17 +18,9 @@ Use this skill to turn a research paper path or URL into a Hugo paper post.
 
 ## Ground Rules
 
-- Use concise, plain, and direct language.
-- Write in Chinese in the style of a personal research note rather than a generic paper summary.
-- Make the note self-contained, so that readers can understand the key ideas and technical details without referring back to the original paper.
-- Maintain an appropriate level of detail. Provide a complete overview of the paper, with technical components explained as thoroughly as an algorithm description, while placing particular emphasis on the key challenges and methodological innovations.
-- If any new tags are introduced, include `New tags: ...` at the end of the final response.
-
-
-## References
-
-- `references/template.md`: frontmatter, sections, file naming, reference format, and SDQ example.
-- `references/tags.md`: existing tags and tag selection rules.
+- Write in a simple and concise style.
+- Avoid exhaustive detail. The main goal is to help a broad audience quickly understand the paper’s research motivation, overall narrative, and core contributions.
+- Follow the writing style in `references/template.md`, especially the SDQ example.
 
 ## Scripts
 
@@ -36,5 +28,3 @@ Use this skill to turn a research paper path or URL into a Hugo paper post.
 python skills/paperpost/scripts/resolve_input.py PATH_OR_URL
 python skills/paperpost/scripts/parse_pdf.py PAPER.pdf
 ```
-
-Both scripts print JSON to stdout. Treat script warnings as uncertainty to resolve in the final post or final response.
