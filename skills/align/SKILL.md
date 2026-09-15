@@ -1,62 +1,27 @@
 ---
 name: align
-description: Use this skill when the user invokes /align or wants to align requirements before implementation planning.
+description: Use this skill when the user invokes `/align` or seeks to align and systematically elicit their requirements.
 ---
 
 # Align
 
-Use this skill to align requirements and write `spec.md`.
-
-## Prerequisites
-
-None. Start from the user's request and available conversation context.
-
-## Scope
-
-Clarify what should be built, why it matters, and how completion will be judged. Do not design the implementation, validation plan, or task list.
-
-## Workflow
-
-1. Read the user's request and identify missing or ambiguous requirement-level information.
-2. Actively ask targeted clarification questions before drafting when missing details affect scope, constraints, acceptance criteria, or user scenarios.
-3. After the requirement gaps are resolved or explicitly accepted as assumptions, summarize the aligned requirements.
-4. Write or update `spec.md` only after the user confirms the aligned requirements.
-
-## Output
-
-Write or update `spec.md` after the user confirms the aligned requirements.
-
-Use this structure:
-
-```md
-# Spec
-
-## Goal
-
-## Scope
-
-## Non-goals
-
-## User Scenarios
-
-## Inputs / Outputs
-
-## Constraints
-
-## Acceptance Criteria
-
-## Assumptions
-
-## Open Questions
-```
+When a user provides only a rough or high-level requirement, act as a solution architect and iteratively work with the user to uncover the actual needs, clarify application scenarios, align on the appropriate implementation scope, identify relevant performance trade-offs, and define explicit acceptance criteria.
 
 ## Rules
 
-- Cover goals, scope, non-goals, user scenarios, inputs and outputs, constraints, acceptance criteria, assumptions, and open questions.
-- Prefer asking about uncertain requirements before drafting `spec.md`.
-- If a missing detail changes scope or acceptance, ask before treating it as an assumption.
-- Keep implementation details out of `spec.md`; leave them for `/refine`.
-- Keep validation methods out of `spec.md`; leave them for `/eval`.
-- Keep task sequencing out of `spec.md`; leave it for `/todo`.
-- If a detail is unknown but not blocking, record it under `Open Questions`.
-- Do not proceed to implementation planning or implementation unless the user asks.
+1. Assume that the user already has an implicit understanding of what they want, but may find it difficult to articulate the requirement precisely. Proactively ask targeted questions to uncover the underlying needs.
+2. Your hypotheses and suggestions should help the user recognize and refine their actual requirements. Prefer structured, option-based questions over open-ended requests for free-form input.
+3. Build an initial requirement framework from a high-level perspective. Do not discuss implementation details at this stage.
+4. Refine the requirements iteratively, one round at a time. Ask no more than five questions in each round.
+5. Stop asking questions only when you have developed a sufficiently complete understanding of the requirements and it is appropriate to proceed to detailed design. At that point, produce a comprehensive requirements specification.
+
+## Core Iteration Loop
+
+Identify missing requirements → formulate key questions → present structured options → summarize and update the current understanding → proceed to the next round.
+
+## Convergence Criteria
+
+Stop the alignment process when any of the following conditions are satisfied:
+
+- The key elements of the requirements have been confirmed or can be covered by reasonable, explicit assumptions.
+- The marginal value of asking additional questions has become low.

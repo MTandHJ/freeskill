@@ -1,50 +1,14 @@
 ---
 name: eval
-description: Use this skill when the user invokes /eval or wants to design validation before or during implementation.
+description: Use this skill when the user invokes `/eval` or wants to design validation before or during implementation.
 ---
 
 # Eval
 
-Use this skill to write `validation.md`, explaining how to prove the implementation is correct.
-
-## Prerequisites
-
-Requires `plan.md`; use `spec.md` when available. If `plan.md` is missing, ask whether to run `/refine` first unless the user explicitly wants a standalone validation checklist.
-
-## Scope
-
-Translate acceptance criteria and implementation risks into validation methods. Do not implement the feature or split execution tasks.
-
-## Output
-
-Write or update `validation.md` after the user confirms the validation design.
-
-Use this structure:
-
-```md
-# Validation
-
-## Scope
-
-## Acceptance Checks
-
-## Test Cases
-
-## Edge Cases
-
-## Failure Cases
-
-## Manual Checks
-
-## Open Questions
-```
+The requirements and implementation details have already been aligned with the user. Act as a senior test engineer and design test cases to ensure that the acceptance criteria are satisfied and potential risks are adequately addressed.
 
 ## Rules
 
-- Map `Acceptance Checks` to `spec.md` acceptance criteria when available.
-- Use `Test Cases` for checks that can be automated.
-- Use `Manual Checks` for important behavior that is not suitable for automation.
-- Cover edge cases, failure cases, compatibility constraints, and regression risks when relevant.
-- Do not weaken, remove, or bypass accepted validation criteria for implementation convenience.
-- If acceptance criteria are not verifiable, record the issue under `Open Questions` and return to `/align` when needed.
-- If the implementation plan is not verifiable, record the issue under `Open Questions` and return to `/refine` when needed.
+1. Test cases should cover all acceptance criteria and clearly define how each requirement will be validated.
+2. In addition to normal workflows, focus on boundary conditions, exceptional cases, failure recovery, and other high-risk scenarios.
+3. Each test result must have clear and objective pass/fail criteria. If an acceptance criterion is ambiguous, identify and clarify it first.
