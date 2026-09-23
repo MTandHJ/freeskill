@@ -24,9 +24,11 @@ Use the first part for post responsibilities. Use the final SDQ example for conc
 
 ## Markdown Rules
 
-- Put a blank line before and after every display formula block.
-- Use standalone `$$` lines for display formulas.
-- In formulas, write comparison symbols with spaces, such as `i < j` and `x > 0`, so Markdown/Hugo does not read them as HTML tags.
+- Insert a blank line before and after every display formula block.
+- Keep formulas on a single line whenever possible; otherwise, Hugo may fail to render them correctly.
+- Use standalone `$$` lines to delimit display formulas.
+- Within formulas, add spaces around comparison operators, such as `i < j` and `x > 0`, to prevent Markdown/Hugo from interpreting them as HTML tags.
+
 
 ## Example
 
@@ -88,8 +90,7 @@ pinned: false
 
     $$
     \tag{2}
-    \mathcal{E}(\mathbf{X}) := \text{Tr}(\mathbf{X}^T \tilde{\mathbf{L}} \mathbf{X}) 
-    =\frac{1}{2} \sum_{i, j \in \mathcal{V}} w_{ij} \left\|\frac{\bm{x}_i}{\sqrt{d_i}} - \frac{\bm{x}_j}{\sqrt{d_j}} \right\|_2^2.
+    \mathcal{E}(\mathbf{X}) := \text{Tr}(\mathbf{X}^T \tilde{\mathbf{L}} \mathbf{X}) =\frac{1}{2} \sum_{i, j \in \mathcal{V}} w_{ij} \left\|\frac{\bm{x}_i}{\sqrt{d_i}} - \frac{\bm{x}_j}{\sqrt{d_j}} \right\|_2^2.
     $$
 
     $\mathcal{E}(\mathbf{X})$ 越**小**, 则表示相似的 items 的向量表示越**接近**. 
@@ -197,15 +198,9 @@ pinned: false
 
     $$
     \frac{\mathrm{d}}{\mathrm{d}t} \mathcal{E}(\mathbf{X}(t)) 
-    =\frac{\mathrm{d}}{\mathrm{d}t} \text{Tr} \left( 
-        \mathbf{X}^{\top}(t) \tilde{\mathbf{L}} \mathbf{X}(t)
-    \right)
-    =2\text{Tr}\left( 
-        \mathbf{X}^{\top}(t) \tilde{\mathbf{L}} \dot{\mathbf{X}}(t)
-    \right)
-    =-2\text{Tr}\left( 
-        \mathbf{X}^{\top}(t) \tilde{\mathbf{L}}^2 \mathbf{X}(t)
-    \right)
+    =\frac{\mathrm{d}}{\mathrm{d}t} \text{Tr} \left( \mathbf{X}^{\top}(t) \tilde{\mathbf{L}} \mathbf{X}(t) \right)
+    =2\text{Tr}\left( \mathbf{X}^{\top}(t) \tilde{\mathbf{L}} \dot{\mathbf{X}}(t) \right)
+    =-2\text{Tr}\left( \mathbf{X}^{\top}(t) \tilde{\mathbf{L}}^2 \mathbf{X}(t) \right)
     =-2\|\tilde{\mathbf{L}} \mathbf{X}(t)\|_F^2 \le 0.
     $$
 
