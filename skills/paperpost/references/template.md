@@ -15,8 +15,10 @@ Use the first part for post responsibilities. Use the final SDQ example for conc
 
 ## Sections
 
+the relevant prior work or empirical observations to motivate 
+
 - `研究背景`: Introduce the problem setting and define the notation necessary to understand the rest of the note. Whenever possible, cite existing posts that already explain the relevant background concepts, rather than repeating the same material in full.
-- `核心思想`: Present the paper in a clear and logical manner. Briefly introduce the relevant prior work or empirical observations to motivate the key problem and challenges, then systematically describe the overall method and highlight the main contributions. Move complex technical extensions to the `附录` and nonessential implementation details `关键洞察` to ensure a smooth presentation.
+- `核心思想`: Present the paper in a clear and logical manner. Clearly introduce the central problem and key challenges, explain how they are established empirically or theoretically, and clarify why prior work cannot adequately address them, then systematically describe the overall method and highlight the main contributions (those that differ from prior work or are critical to addressing the main problem). Move complex technical extensions to the `附录` and nonessential implementation details `关键洞察` to ensure a smooth presentation.
 - `关键洞察`: Cover important details that are intentionally omitted from `核心思想` to preserve the clarity and continuity of the main exposition. These may include implementation details, design choices, subtle technical considerations, and particularly noteworthy experimental observations, results, or conclusions.
 - `继往开来`: Explain the significance of the work in the broader research trajectory. In particular, discuss how it addresses limitations or unresolved problems in prior work, and how its ideas, techniques, or findings may influence or inspire subsequent research.
 - `附录`: Optional. Include proofs, derivations, auxiliary concepts, and other technical details that are omitted from `核心思想` to keep the main narrative concise and readable.

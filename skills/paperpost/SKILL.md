@@ -19,7 +19,7 @@ Use this skill to turn a research paper path or URL into a Hugo paper post.
 ## Ground Rules
 
 - Write in a simple and concise style.
-- Avoid exhaustive detail. The main goal is to help a broad audience quickly understand the paper’s research motivation, overall narrative, and core contributions.
+- Avoid exhaustive detail. The main goal is to help a broad audience quickly understand the paper’s research background/motivation, overall narrative, and core contributions.
 - Follow the writing style in `references/template.md`, especially the SDQ example.
 
 ## Scripts
