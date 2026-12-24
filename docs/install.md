@@ -100,7 +100,7 @@ Copy 模式把完整 skill 目录复制到目标工具目录.
 
 目标路径必须允许配置, 因为工具版本和平台可能变化.
 
-第一阶段建议默认:
+默认安装路径:
 
 ```text
 Claude Code user scope:
@@ -110,21 +110,19 @@ Claude Code project scope:
   .claude/skills/<skill-name>/
 
 Codex user scope:
-  ~/.codex/skills/<skill-name>/
-
-Codex project scope:
-  .codex/skills/<skill-name>/
-```
-
-必要时支持兼容路径:
-
-```text
-Codex user compatibility path:
   ~/.agents/skills/<skill-name>/
 
-Codex project compatibility path:
+Codex project scope:
   .agents/skills/<skill-name>/
 ```
+
+需要安装到旧版 Codex 目录时, 使用 `--target-dir` 显式指定:
+
+```bash
+freeskill install --all --target codex --target-dir ~/.codex/skills
+```
+
+更改默认路径不会自动迁移或删除旧目录中的 skills.
 
 ## 成功标准
 

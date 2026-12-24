@@ -19,6 +19,8 @@ freeskill install _template --target claude
 freeskill install --all --target codex
 ```
 
+Codex 默认安装到 `~/.agents/skills/`, 使用 `--scope project` 时安装到当前目录的 `.agents/skills/`. 可通过 `--target-dir` 指定其他安装目录.
+
 安装包会内置当前仓库的 `skills/`. 因此完成 `pip install .` 后, 可以在任意目录运行:
 
 ```bash

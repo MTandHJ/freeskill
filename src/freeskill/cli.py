@@ -181,8 +181,8 @@ class FreeskillCLI:
 
         if target == "codex":
             if scope == "user":
-                return Path.home() / ".codex" / "skills"
-            return self.root / ".codex" / "skills"
+                return Path.home() / ".agents" / "skills"
+            return self.root / ".agents" / "skills"
 
         raise ValueError(f"unsupported target: {target}")
 
